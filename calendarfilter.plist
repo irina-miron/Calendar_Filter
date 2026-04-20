@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Calendar Filter - launchd service
+
+This starts the calendar filter server automatically when logging in,
+and keeps it running in the background. 
+
+Setup:
+     1. Add the paths to your Python environment and calendar filter server script below.
+          To check the path to your Python environment, run "which python3" in the terminal.
+
+     2. Copy this file to the LaunchAgents folder:
+          cp calendarfilter.plist ~/Library/LaunchAgents/
+
+     3. Load the service:
+          launchctl load ~/Library/LaunchAgents/calendarfilter.plist
+
+     4. Check that it's running:
+          launchctl list | grep calendarfilter
+
+        - If it returns a line with some numbers and "calendarfilter" in it, the service is running.
+        
+        - If it returns nothing, check the log files below for errors.
+               cat /tmp/calendar-filter.err
+
+     5. To stop:
+          launchctl unload ~/Library/LaunchAgents/calendarfilter.plist
+-->
+
+<dict>
+    <key>Label</key>
+    <!-- Unique ID for the launchd service. Must match the filename -->
+    <string>calendarfilter</string>
+
+     <!-- These are the commands macOS will execute. Same as typing them in the terminal -->
+    <key>ProgramArguments</key>
+    <array>
+        <!-- Path to the Python environment to use -->
+        <string>/path/to/Calendar_Filter/venv/bin/python3</string>
+        <!-- Path to the calendar filter server script -->
+        <string>/path/to/Calendar_Filter/calendar_filter.py</string>
+    </array>
+
+    <!-- Start the server automatically when the user logs in -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Keep the server running continuously, restart if it crashes -->
+    <key>KeepAlive</key>
+    <true/>
+
+    <!-- Since there's no terminal running in the background, log output to a file that can then be viewed -->
+    <key>StandardErrorPath</key>
+    <string>/tmp/calendar-filter.err</string>
+</dict>
+</plist>
